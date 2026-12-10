@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Don de Sang - Sauvez une vie</title>
+
+<!-- ===== FAVICON (coeur SVG, intégré) ===== -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23dc2626' d='M12 21s-7.5-4.9-10-9.2C.4 8.9 1.7 5.4 4.8 4.6 6.8 4.1 8.9 4.9 12 7.6c3.1-2.7 5.2-3.5 7.2-3 3.1.8 4.4 4.3 2.8 7.2C19.5 16.1 12 21 12 21z'/%3E%3C/svg%3E">
+
+<!-- ===== DESCRIPTION (avec le verset) ===== -->
+<meta name="description" content="Don de Sang - Plateforme de demandes de don de sang en temps réel. ﴿وَمَنْ أَحْيَاهَا فَكَأَنَّمَا أَحْيَا النَّاسَ جَمِيعًا﴾ Chaque don compte. Trouvez une demande près de chez vous.">
+
+<!-- ===== OPEN GRAPH ===== -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Don de Sang">
+<meta property="og:title" content="Don de Sang - Sauvez une vie ❤️">
+<meta property="og:description" content="﴿وَمَنْ أَحْيَاهَا فَكَأَنَّمَا أَحْيَا النَّاسَ جَمِيعًا﴾ — Plateforme de demandes de don de sang en temps réel. Chaque don compte, trouvez une demande près de chez vous.">
+<meta property="og:url" content="https://znb7711-coder.github.io/don-de-sang/">
+<meta property="og:image" content="https://znb7711-coder.github.io/don-de-sang/og-image.png">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="ar_AR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Don de Sang - Sauvez une vie ❤️">
+<meta name="twitter:description" content="﴿وَمَنْ أَحْيَاهَا فَكَأَنَّمَا أَحْيَا النَّاسَ جَمِيعًا﴾ — Demandes de don de sang en temps réel.">
+<meta name="twitter:image" content="https://znb7711-coder.github.io/don-de-sang/og-image.png">
+<meta name="theme-color" content="#dc2626">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-gray-50 font-sans">
+
+<!-- ===== HEADER ===== -->
+<header class="bg-red-600 text-white p-4 flex justify-between items-center sticky top-0 z-10">
+  <div class="flex items-center gap-2">
+    <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-2xl">❤️</div>
+    <h1 class="text-xl font-bold">Don de Sang</h1>
+  </div>
+  <button onclick="document.getElementById('form').scrollIntoView({behavior:'smooth'})" class="bg-white text-red-600 px-4 py-2 rounded-full font-bold text-sm">+ Nouvelle Demande</button>
+</header>
+
+<!-- ===== HERO avec le verset ===== -->
+<div class="bg-red-600 text-white text-center py-10 px-4">
+  <h2 class="text-3xl font-bold">Sauvez une vie ❤️</h2>
+  <p class="mt-3 opacity-90 text-lg" dir="rtl">﴿وَمَنْ أَحْيَاهَا فَكَأَنَّمَا أَحْيَا النَّاسَ جَمِيعًا﴾</p>
+  <p class="mt-2 opacity-80 text-sm">Chaque don compte. Trouvez une demande près de chez vous.</p>
+</div>
+
+<!-- ===== FILTRES + LISTE + FORMULAIRE ===== -->
+<div class="max-w-5xl mx-auto p-4 -mt-6">
+  <div class="bg-white rounded-2xl shadow p-4 grid md:grid-cols-3 gap-3">
+    <input id="search" oninput="render()" placeholder="🔍 Rechercher hôpital..." class="border rounded-xl px-4 py-3 w-full">
+    <select id="filterGroup" onchange="render()" class="border rounded-xl px-4 py-3">
+      <option value="All">Tous les groupes</option>
+      <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+      <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+    </select>
+    <select id="filterStatus" onchange="render()" class="border rounded-xl px-4 py-3">
+      <option value="All">Tous les statuts</option>
+      <option>En attente</option><option>Satisfait</option>
+    </select>
+  </div>
+
+  <!-- BANDEAU D'ÉTAT -->
+  <div id="status-banner" class="hidden mt-4 p-3 rounded-xl text-sm font-medium"></div>
+
+  <!-- CARTES -->
+  <div id="list" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6"></div>
+
+  <!-- FORMULAIRE -->
+  <div id="form" class="bg-white rounded-2xl shadow p-6 mt-10">
+    <h3 class="text-xl font-bold mb-4">➕ Ajouter une demande</h3>
+    <div class="grid md:grid-cols-2 gap-3">
+      <input id="f_hospital" placeholder="Nom Hôpital" class="border rounded-xl px-4 py-3">
+      <input id="f_city" placeholder="Ville" class="border rounded-xl px-4 py-3">
+      <select id="f_group" class="border rounded-xl px-4 py-3"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select>
+      <select id="f_urgency" class="border rounded-xl px-4 py-3"><option>Urgent</option><option>Normal</option></select>
+    </div>
+    <button id="btn-publish" onclick="addRequest()" class="bg-red-600 text-white w-full py-3 rounded-xl font-bold mt-4 disabled:opacity-50">Publier la demande</button>
+  </div>
+  <p class="text-center text-gray-400 text-xs mt-6">Les demandes sont enregistrées dans la base et visibles par tous ❤️</p>
+</div>
+
+<script>
+// ================= SUPABASE =================
+// ⚠️ استبدل هذين السطرين بمفاتيح مشروعك من Supabase > Project Settings > API
+const SUPABASE_URL = 'https://sfqkoprjulqijbaejjwf.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_AQbrG4zEPckCwTTWVpSPNg_ebwdJTnp';
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let allData = [];
+
+// ================= UI =================
+function banner(msg, type) {
+  const el = document.getElementById('status-banner');
+  el.textContent = msg;
+  el.className = 'mt-4 p-3 rounded-xl text-sm font-medium ' +
+    (type === 'error' ? 'bg-red-100 text-red-700' : type === 'ok' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700');
+  el.classList.remove('hidden');
+}
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ================= DATABASE (chargement) =================
+async function load(){
+  const { data, error } = await supabaseClient
+    .from('blood_requests')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) {
+    console.error('Erreur de chargement :', error);
+    banner('⚠️ Impossible de charger les demandes : ' + error.message, 'error');
+    allData = [];
+  } else {
+    allData = data || [];
+    if (allData.length === 0) banner('Aucune demande pour le moment. Soyez le premier à en publier une !', 'info');
+  }
+  render();
+}
+
+// ================= REALTIME =================
+supabaseClient
+  .channel('blood_requests-changes')
+  .on('postgres_changes',
+    { event: '*', schema: 'public', table: 'blood_requests' },
+    (payload) => {
+      console.log('Changement reçu :', payload);
+      load();
+    })
+  .subscribe((status) => {
+    if (status === 'SUBSCRIBED') console.log('Realtime connecté ✅');
+    else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+      console.warn('Realtime indisponible, rechargement...', status);
+      setTimeout(() => load(), 5000);
+    }
+  });
+
+// ================= AFFICHAGE =================
+function render(){
+  const s = document.getElementById('search').value.toLowerCase();
+  const g = document.getElementById('filterGroup').value;
+  const st = document.getElementById('filterStatus').value;
+  const filtered = allData.filter(x =>
+    (x.hospital_name||'').toLowerCase().includes(s) &&
+    (g==='All' || x.blood_group===g) &&
+    (st==='All' || x.status===st)
+  );
+  document.getElementById('list').innerHTML = filtered.map(x => `
+    <div class="bg-white rounded-2xl shadow overflow-hidden">
+      <div class="bg-red-50 h-32 flex items-center justify-center text-6xl">${x.image_url ? `<img src="${esc(x.image_url)}" class="h-full w-full object-cover">` : '🏥'}</div>
+      <div class="p-4">
+        <div class="flex justify-between"><span class="bg-red-600 text-white px-3 py-1 rounded-full font-bold">${esc(x.blood_group)}</span><span class="text-xs px-2 py-1 rounded-full ${x.urgency==='Urgent'?'bg-red-100 text-red-600':'bg-green-100 text-green-600'}">${esc(x.urgency)}</span></div>
+        <h3 class="font-bold text-lg mt-3">${esc(x.hospital_name)}</h3>
+        <p class="text-gray-500 text-sm">📍 ${esc(x.city)} • ${esc(x.status)}</p>
+        <button onclick="alert('Merci ! Contactez l\\'hôpital pour donner.')" class="bg-red-600 text-white w-full py-2.5 rounded-xl font-bold mt-3">Je veux donner ❤️</button>
+      </div>
+    </div>`).join('') || '<p class="col-span-3 text-center text-gray-400 py-10">Aucune demande trouvée</p>';
+}
+
+// ================= AJOUT (vérification réelle) =================
+async function addRequest(){
+  const obj = {
+    hospital_name: document.getElementById('f_hospital').value.trim(),
+    city: document.getElementById('f_city').value.trim(),
+    blood_group: document.getElementById('f_group').value,
+    urgency: document.getElementById('f_urgency').value,
+    status: 'En attente'
+  };
+  if (!obj.hospital_name) return alert('Écris le nom de l\'hôpital');
+
+  const btn = document.getElementById('btn-publish');
+  btn.disabled = true;
+  btn.textContent = 'Publication en cours...';
+
+  const { data, error } = await supabaseClient.from('blood_requests').insert([obj]).select();
+
+  btn.disabled = false;
+  btn.textContent = 'Publier la demande';
+
+  if (error) {
+    console.error('Erreur d\'insertion :', error);
+    banner('❌ La demande n\'a PAS été enregistrée : ' + error.message, 'error');
+    alert('Erreur : la demande n\'a pas été enregistrée.\n' + error.message);
+    return;
+  }
+
+  if (data && data[0]) allData.unshift(data[0]);
+  render();
+  banner('✅ Demande publiée et enregistrée dans la base !', 'ok');
+  document.getElementById('f_hospital').value = '';
+  document.getElementById('f_city').value = '';
+}
+
+// Démarrage
+load();
+render();
+</script>
+</body>
+</html>
